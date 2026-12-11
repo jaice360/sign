@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignStep – Learn ASL</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#1d2433; --muted:#667085; --line:#e4e7ee;
+    --brand:#4f46e5; --brand-2:#7c3aed; --good:#16a34a; --bad:#dc2626; --warn:#f59e0b;
+    --radius:18px; --shadow:0 4px 18px rgba(20,30,60,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0f1320; --card:#181d2f; --ink:#eef0f7; --muted:#9aa3b8; --line:#2a3148; --shadow:0 4px 18px rgba(0,0,0,.4); }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  body{min-height:100vh;padding-bottom:84px}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+  header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px}
+  header.top .logo{font-weight:800;font-size:20px;letter-spacing:-.3px}
+  header.top .logo span{color:var(--brand)}
+  header.top .back{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:none;align-items:center;justify-content:center;font-size:18px}
+  header.top .title{font-weight:700;font-size:17px;flex:1}
+  main{max-width:760px;margin:0 auto;padding:18px 16px}
+  h1{font-size:26px;letter-spacing:-.4px;margin-bottom:6px}
+  h2{font-size:18px;margin:22px 0 10px}
+  p.sub{color:var(--muted);margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .hero{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border-radius:24px;padding:22px;margin-bottom:18px}
+  .hero h1{color:#fff}
+  .hero p{opacity:.9;margin-bottom:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:14px;font-weight:700;background:var(--brand);color:#fff}
+  .btn.light{background:#fff;color:var(--brand)}
+  .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .btn.good{background:var(--good)}
+  .grid{display:grid;gap:12px}
+  .grid.cols2{grid-template-columns:repeat(2,1fr)}
+  .grid.tiles{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+  .menu-card{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .12s}
+  .menu-card:active{transform:scale(.97)}
+  .menu-card .ico{font-size:30px}
+  .menu-card b{font-size:16px}
+  .menu-card small{color:var(--muted)}
+  .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:99px;transition:width .4s}
+  .tile{position:relative;aspect-ratio:1;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:26px;box-shadow:var(--shadow)}
+  .tile small{font-size:11px;font-weight:600;color:var(--muted);margin-top:2px;text-align:center;line-height:1.1;padding:0 4px}
+  .tile.done{border-color:var(--good)}
+  .tile.done::after{content:"✓";position:absolute;top:5px;right:8px;font-size:13px;color:var(--good)}
+  .list-item{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+  .list-item .em{font-size:30px;width:44px;text-align:center}
+  .list-item .tx{flex:1}
+  .list-item .tx small{color:var(--muted);display:block}
+  .list-item .chev{color:var(--muted)}
+  .list-item .ok{color:var(--good);font-weight:700}
+  .stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 16px;background:linear-gradient(160deg,var(--card),var(--bg));}
+  .stage .big{font-size:96px;line-height:1}
+  .stage .label{font-size:40px;font-weight:800;margin-top:8px;letter-spacing:-.5px}
+  .badge{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+  .steps{margin:8px 0 0 20px}
+  .steps li{margin-bottom:6px}
+  .tip{margin-top:12px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--brand) 10%,transparent);color:var(--ink)}
+  .row{display:flex;gap:10px;margin-top:16px}
+  .row>*{flex:1}
+  .search{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:14px}
+  .opt{display:block;width:100%;text-align:left;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);margin-bottom:10px;font-weight:600}
+  .opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+  .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+  .flash{min-height:260px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;font-size:22px;font-weight:700;padding:20px}
+  .stat{font-size:34px;font-weight:800}
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  nav.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);font-weight:600;padding:4px}
+  nav.bottom a span{font-size:22px}
+  nav.bottom a.active{color:var(--brand)}
+  .center{text-align:center}
+  .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="back" id="backBtn" aria-label="Back">←</button>
+  <div class="logo" id="logo">Sign<span>Step</span></div>
+  <div class="title" id="pageTitle"></div>
+</header>
+
+<main id="app"></main>
+
+<nav class="bottom" id="nav">
+  <a href="#/" data-k="home"><span>🏠</span>Home</a>
+  <a href="#/alphabet" data-k="alphabet"><span>🔤</span>Alphabet</a>
+  <a href="#/numbers" data-k="numbers"><span>🔢</span>Numbers</a>
+  <a href="#/phrases" data-k="phrases"><span>💬</span>Phrases</a>
+  <a href="#/quiz" data-k="quiz"><span>🎯</span>Quiz</a>
+</nav>
+
+<script>
+/* ===================== DATA ===================== */
+/* NOTE: Handshape text follows American Sign Language (ASL).
+   To add real photos/videos, put a file path in the optional "media" field
+   (e.g. media:"img/a.jpg" or "video/hello.mp4") and it will be shown on that sign's page. */
+
+const ALPHABET = [
+ {id:"A",e:"✊",d:"Make a fist with your thumb resting against the side of your index finger.",t:"Thumb stays on the side, not across the front (that's S)."},
+ {id:"B",e:"✋",d:"Hold your hand flat with fingers together pointing up, and fold your thumb across your palm.",t:"Keep fingers straight and tight together."},
+ {id:"C",e:"🤏",d:"Curve your fingers and thumb into the shape of the letter C.",t:"Face the opening of the C to the side."},
+ {id:"D",e:"☝️",d:"Point your index finger up. Curl the other fingers so they touch the tip of your thumb.",t:"Your hand makes a small circle with a finger standing tall — like a 'd'."},
+ {id:"E",e:"✊",d:"Bend all fingertips down toward your palm and tuck your thumb under them.",t:"Fingertips rest on the thumb."},
+ {id:"F",e:"👌",d:"Touch your thumb and index finger together to form a circle. Hold the other three fingers up and spread.",t:"Looks like the 'OK' sign."},
+ {id:"G",e:"👈",d:"Point your index finger and thumb sideways, parallel to each other, like a pinching gun.",t:"Palm faces inward, hand turned sideways."},
+ {id:"H",e:"🤞",d:"Extend your index and middle fingers together, pointing sideways. Other fingers stay closed.",t:"Like G, but with two fingers."},
+ {id:"I",e:"🤙",d:"Make a fist and raise only your pinky finger.",t:"Think: 'I' is the thin, straight line."},
+ {id:"J",e:"🤙",d:"Make the letter I, then draw a J in the air with your pinky.",t:"Motion sign: sweep down and curve.",m:true},
+ {id:"K",e:"✌️",d:"Raise your index and middle fingers in a V, and place your thumb on the base of your middle finger.",t:"The thumb sits between the two fingers."},
+ {id:"L",e:"🫵",d:"Extend your index finger up and your thumb out to the side to make an L.",t:"Easy one — your hand literally draws the L."},
+ {id:"M",e:"✊",d:"Fold your fingers over your thumb so the thumb is tucked under your index, middle and ring fingers.",t:"Count three fingers over the thumb."},
+ {id:"N",e:"✊",d:"Fold your fingers over your thumb so the thumb is tucked under your index and middle fingers only.",t:"N has two (not three) fingers over the thumb."},
+ {id:"O",e:"👌",d:"Curve all your fingertips to touch your thumb, making the shape of an O.",t:"Rounder than F, with all fingers involved."},
+ {id:"P",e:"👇",d:"Make a K handshape, then point it downward.",t:"P is K turned down."},
+ {id:"Q",e:"👇",d:"Make a G handshape (index and thumb), then point it downward.",t:"Q is G turned down."},
+ {id:"R",e:"🤞",d:"Cross your middle finger over your index finger.",t:"Fingers crossed, like making a wish."},
+ {id:"S",e:"✊",d:"Make a fist with your thumb wrapped across the front of your fingers.",t:"Thumb over fingers = S; thumb beside = A."},
+ {id:"T",e:"✊",d:"Make a fist and tuck your thumb between your index and middle fingers.",t:"Thumb pokes out between the first two fingers."},
+ {id:"U",e:"✌️",d:"Raise your index and middle fingers together, side by side. Others stay closed.",t:"Fingers touching = U."},
+ {id:"V",e:"✌️",d:"Raise your index and middle fingers and spread them apart in a V.",t:"Same as the peace sign."},
+ {id:"W",e:"🖖",d:"Raise your index, middle and ring fingers and spread them. Thumb holds down the pinky.",t:"Three fingers make the three peaks of a W."},
+ {id:"X",e:"☝️",d:"Make a fist and bend your index finger into a hook.",t:"Like a little hook or pirate's X."},
+ {id:"Y",e:"🤙",d:"Extend your thumb and pinky, folding the other three fingers down.",t:"The 'call me' hand."},
+ {id:"Z",e:"☝️",d:"Point your index finger and draw a Z in the air.",t:"Motion sign: three quick strokes.",m:true}
+];
+
+const NUMBERS = [
+ {id:"0",e:"👌",d:"Curve all fingers to touch the thumb, forming an O shape.",t:"Same shape as the letter O."},
+ {id:"1",e:"☝️",d:"Point your index finger up. Other fingers and thumb are closed.",t:"Palm faces out."},
+ {id:"2",e:"✌️",d:"Hold up your index and middle fingers, spread slightly.",t:"Like the V sign."},
+ {id:"3",e:"🤟",d:"Hold up your thumb, index and middle fingers.",t:"In ASL, 3 uses the thumb (not the ring finger)."},
+ {id:"4",e:"🖖",d:"Hold up four fingers and fold your thumb across your palm.",t:"Fingers spread slightly."},
+ {id:"5",e:"🖐️",d:"Open your hand with all five fingers spread.",t:"Palm faces out."},
+ {id:"6",e:"🤙",d:"Touch your thumb to your pinky. Keep the other three fingers up.",t:"Looks like W with thumb touching pinky."},
+ {id:"7",e:"🖖",d:"Touch your thumb to your ring finger. Keep the other three fingers up.",t:"Thumb moves one finger closer than 6."},
+ {id:"8",e:"🤟",d:"Touch your thumb to your middle finger. Keep the other three fingers up.",t:"Thumb touches the middle finger."},
+ {id:"9",e:"👌",d:"Touch your thumb to your index finger. Keep the other three fingers up.",t:"Same shape as the letter F."},
+ {id:"10",e:"👍",d:"Make a thumbs-up and shake your hand slightly.",t:"Motion sign: a small twist or shake.",m:true}
+];
+
+const PHRASES = [
+ {id:"Hello",e:"👋",d:"Hold a flat hand near your forehead, like a salute, and move it outward and away.",t:"Smile and make eye contact.",m:true},
+ {id:"Goodbye",e:"👋",d:"Open your hand and wave it, bending your fingers up and down.",t:"Same idea as a friendly wave.",m:true},
+ {id:"Thank you",e:"🙏",d:"Touch your fingertips to your chin with a flat hand, then move the hand forward and down toward the person.",t:"Add a nod to show sincerity.",m:true},
+ {id:"Please",e:"🙏",d:"Place a flat hand on your chest and rub it in a circle.",t:"Soft, slow circles.",m:true},
+ {id:"Sorry",e:"😔",d:"Make the letter A fist, place it on your chest and rub it in a circle.",t:"Show regret in your face too.",m:true},
+ {id:"Yes",e:"✊",d:"Make a fist and nod it up and down, like a head nodding.",t:"Your fist is the 'head' saying yes.",m:true},
+ {id:"No",e:"✌️",d:"Snap your index and middle fingers down onto your thumb, like a beak closing.",t:"Quick, small movement.",m:true},
+ {id:"Help",e:"🤲",d:"Place a closed fist (thumb up) on top of your flat palm and lift both hands upward together.",t:"Your flat hand is 'helping' lift the fist.",m:true},
+ {id:"I love you",e:"🤟",d:"Extend your thumb, index finger and pinky at once, folding the middle and ring fingers down.",t:"Combines the letters I, L and Y in one handshape."},
+ {id:"Friend",e:"🤝",d:"Hook your index fingers together, then flip and hook them again with the other hand on top.",t:"Two hooks linking up like friends.",m:true},
+ {id:"Eat",e:"🤌",d:"Bunch your fingertips together and tap them toward your mouth.",t:"Like putting food in your mouth.",m:true},
+ {id:"Water",e:"🖖",d:"Make a W handshape and tap your index finger against your chin.",t:"W for Water.",m:true}
+];
+
+const SECTIONS = {
+  alphabet:{title:"Alphabet", icon:"🔤", items:ALPHABET, sub:"Fingerspell names and words, letter by letter."},
+  numbers:{title:"Numbers", icon:"🔢", items:NUMBERS, sub:"Counting from 0 to 10."},
+  phrases:{title:"Phrases", icon:"💬", items:PHRASES, sub:"Everyday words and greetings."}
+};
+const ALL = Object.entries(SECTIONS).flatMap(([k,s]) => s.items.map(i => ({...i, sec:k})));
+
+/* ===================== STATE ===================== */
+const store = {
+  get(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let learned = store.get("ss_learned", {});     // { "alphabet:A": true }
+let best    = store.get("ss_best", 0);
+const key = (sec, id) => sec + ":" + id;
+const isDone = (sec, id) => !!learned[key(sec, id)];
+function toggleDone(sec, id){
+  const k = key(sec, id);
+  if (learned[k]) delete learned[k]; else learned[k] = true;
+  store.set("ss_learned", learned);
+}
+const countDone = sec => SECTIONS[sec].items.filter(i => isDone(sec, i.id)).length;
+
+/* ===================== HELPERS ===================== */
+const $app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+
+function setHeader(title, showBack){
+  document.getElementById("pageTitle").textContent = title || "";
+  document.getElementById("logo").style.display = showBack ? "none" : "";
+  document.getElementById("backBtn").style.display = showBack ? "flex" : "none";
+  document.title = (title ? title + " · " : "") + "SignStep";
+}
+document.getElementById("backBtn").onclick = () => {
+  if (history.length > 1) history.back(); else location.hash = "#/";
+};
+
+/* ===================== PAGES ===================== */
+function pageHome(){
+  setHeader("", false);
+  const total = ALL.length, done = Object.keys(learned).length;
+  $app.innerHTML = `
+    <div class="hero">
+      <h1>Learn sign language 🤟</h1>
+      <p>Short lessons in American Sign Language. Learn a sign, mark it, then test yourself.</p>
+      <a class="btn light" href="#/alphabet/A">Start with the letter A</a>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b>Your progress</b><span class="muted">${done} / ${total} signs</span>
+      </div>
+      <div class="bar"><i style="width:${pct(done,total)}%"></i></div>
+    </div>
+    <div class="grid cols2">
+      ${Object.entries(SECTIONS).map(([k,s]) => `
+        <a class="menu-card" href="#/${k}">
+          <div class="ico">${s.icon}</div><b>${s.title}</b>
+          <small>${countDone(k)} / ${s.items.length} learned</small>
+        </a>`).join("")}
+      <a class="menu-card" href="#/quiz"><div class="ico">🎯</div><b>Quiz</b><small>Best score: ${best}/10</small></a>
+      <a class="menu-card" href="#/flashcards"><div class="ico">🗂️</div><b>Flashcards</b><small>Flip &amp; review</small></a>
+      <a class="menu-card" href="#/progress"><div class="ico">📈</div><b>Progress</b><small>See what's learned</small></a>
+      <a class="menu-card" href="#/about"><div class="ico">ℹ️</div><b>About</b><small>Tips for learners</small></a>
+    </div>`;
+}
+
+function pageSection(sec){
+  const s = SECTIONS[sec];
+  if(!s) return page404();
+  setHeader(s.title, true);
+  const list = sec === "phrases";
+  $app.innerHTML = `
+    <h1>${s.icon} ${s.title}</h1>
+    <p class="sub">${s.sub}</p>
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between"><b>Progress</b><span class="muted">${countDone(sec)} / ${s.items.length}</span></div>
+      <div class="bar"><i style="width:${pct(countDone(sec), s.items.length)}%"></i></div>
+    </div>
+    ${list ? `<input class="search" id="q" placeholder="Search phrases…" autocomplete="off"><div id="results"></div>`
+           : `<div class="grid tiles">${s.items.map(i => `
+              <a class="tile ${isDone(sec,i.id)?"done":""}" href="#/${sec}/${encodeURIComponent(i.id)}">${esc(i.id)}</a>`).join("")}</div>`}
+  `;
+  if(list){
+    const draw = q => {
+      const items = s.items.filter(i => i.id.toLowerCase().includes(q.toLowerCase()));
+      document.getElementById("results").innerHTML = items.length ? items.map(i => `
+        <a class="list-item" href="#/${sec}/${encodeURIComponent(i.id)}">
+          <div class="em">${i.e}</div>
+          <div class="tx"><b>${esc(i.id)}</b><small>${i.m ? "Moving sign" : "Static handshape"}</small></div>
+          ${isDone(sec,i.id) ? '<span class="ok">✓</span>' : '<span class="chev">›</span>'}
+        </a>`).join("") : '<p class="muted center">No matches.</p>';
+    };
+    draw("");
+    document.getElementById("q").oninput = e => draw(e.target.value);
+  }
+}
+
+function pageSign(sec, id){
+  const s = SECTIONS[sec];
+  if(!s) return page404();
+  const idx = s.items.findIndex(i => i.id === id);
+  if(idx < 0) return page404();
+  const it = s.items[idx];
+  const prev = s.items[idx-1], next = s.items[idx+1];
+  setHeader(it.id, true);
+  const done = isDone(sec, it.id);
+  // Split description into steps by sentence
+  const steps = it.d.split(/(?<=\.)\s+/).filter(Boolean);
+  $app.innerHTML = `
+    <div class="card stage">
+      ${it.media ? (/\.(mp4|webm)$/i.test(it.media)
+          ? `<video src="${esc(it.media)}" controls loop playsinline style="max-width:100%;border-radius:14px"></video>`
+          : `<img src="${esc(it.media)}" alt="Sign for ${esc(it.id)}" style="max-width:100%;border-radius:14px">`)
+        : `<div class="big">${it.e}</div>`}
+      <div class="label">${esc(it.id)}</div>
+      ${it.m ? '<span class="badge">Moving sign</span>' : ''}
+    </div>
+    <h2>How to sign it</h2>
+    <div class="card">
+      <ol class="steps">${steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+      <div class="tip">💡 ${esc(it.t)}</div>
+    </div>
+    <div class="row">
+      <button class="btn ${done ? "ghost" : "good"}" id="doneBtn">${done ? "✓ Learned (tap to undo)" : "Mark as learned"}</button>
+    </div>
+    <div class="row">
+      ${prev ? `<a class="btn ghost" href="#/${sec}/${encodeURIComponent(prev.id)}">← ${esc(prev.id)}</a>` : '<span></span>'}
+      ${next ? `<a class="btn" href="#/${sec}/${encodeURIComponent(next.id)}">${esc(next.id)} →</a>` : `<a class="btn" href="#/${sec}">Finish</a>`}
+    </div>
+    <p class="muted center" style="margin-top:14px;font-size:13px">Emoji is only a rough hint. Follow the written steps and practice in a mirror.</p>`;
+  document.getElementById("doneBtn").onclick = () => { toggleDone(sec, it.id); pageSign(sec, id); };
+}
+
+/* ---------- Quiz ---------- */
+let quiz = null;
+function pageQuiz(){
+  setHeader("Quiz", true);
+  quiz = null;
+  $app.innerHTML = `
+    <h1>🎯 Quiz</h1>
+    <p class="sub">I'll describe a handshape. Pick the sign it matches.</p>
+    <div class="card">
+      <p><b>Best score:</b> ${best} / 10</p>
+      <div class="row" style="flex-direction:column">
+        <button class="btn" data-pool="all">Mixed (10 questions)</button>
+        <button class="btn ghost" data-pool="alphabet">Alphabet only</button>
+        <button class="btn ghost" data-pool="numbers">Numbers only</button>
+        <button class="btn ghost" data-pool="phrases">Phrases only</button>
+      </div>
+    </div>`;
+  $app.querySelectorAll("[data-pool]").forEach(b => b.onclick = () => startQuiz(b.dataset.pool));
+}
+function startQuiz(pool){
+  const source = pool === "all" ? ALL : ALL.filter(i => i.sec === pool);
+  const qs = shuffle(source).slice(0, 10);
+  quiz = {pool, qs, i:0, score:0, source};
+  renderQ();
+}
+function renderQ(){
+  const q = quiz.qs[quiz.i];
+  const wrong = shuffle(quiz.source.filter(x => x.id !== q.id || x.sec !== q.sec)).slice(0,3);
+  const opts = shuffle([q, ...wrong]);
+  $app.innerHTML = `
+    <p class="muted">Question ${quiz.i+1} of ${quiz.qs.length}</p>
+    <div class="bar" style="margin-bottom:16px"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div>
+    <div class="card" style="margin-bottom:14px"><b>Which sign is this?</b><p style="margin-top:8px">${esc(q.d)}</p></div>
+    <div id="opts">${opts.map((o,n) => `<button class="opt" data-n="${n}">${esc(o.id)} <span class="muted">· ${SECTIONS[o.sec].title}</span></button>`).join("")}</div>
+    <div id="after"></div>`;
+  const btns = $app.querySelectorAll(".opt");
+  btns.forEach((b,n) => b.onclick = () => {
+    const correct = opts[n].id === q.id && opts[n].sec === q.sec;
+    btns.forEach((x,m) => { x.disabled = true; if (opts[m].id === q.id && opts[m].sec === q.sec) x.classList.add("right"); });
+    if(!correct) b.classList.add("wrong"); else quiz.score++;
+    document.getElementById("after").innerHTML = `
+      <p style="margin:6px 0 12px;font-weight:700;color:var(${correct?"--good":"--bad"})">${correct ? "Correct! 🎉" : "Not quite — it was " + esc(q.id)}</p>
+      <button class="btn" id="nextQ">${quiz.i+1 < quiz.qs.length ? "Next →" : "See result"}</button>`;
+    document.getElementById("nextQ").onclick = () => { quiz.i++; quiz.i < quiz.qs.length ? renderQ() : endQuiz(); };
+  });
+}
+function endQuiz(){
+  if(quiz.score > best){ best = quiz.score; store.set("ss_best", best); }
+  const s = quiz.score, n = quiz.qs.length;
+  $app.innerHTML = `
+    <div class="card center" style="padding:30px 16px">
+      <div style="font-size:64px">${s>=n*0.8?"🏆":s>=n*0.5?"👏":"💪"}</div>
+      <h1>${s} / ${n}</h1>
+      <p class="sub">${s>=n*0.8?"Excellent work!":s>=n*0.5?"Nice — keep practicing.":"Review the lessons and try again."}</p>
+      <div class="row" style="flex-direction:column">
+        <button class="btn" id="again">Play again</button>
+        <a class="btn ghost" href="#/">Home</a>
+      </div>
+    </div>`;
+  document.getElementById("again").onclick = () => startQuiz(quiz.pool);
+}
+
+/* ---------- Flashcards ---------- */
+let fc = {deck:[], i:0, flipped:false};
+function pageFlash(){
+  setHeader("Flashcards", true);
+  fc = {deck: shuffle(ALL), i:0, flipped:false};
+  renderFlash();
+}
+function renderFlash(){
+  const c = fc.deck[fc.i];
+  $app.innerHTML = `
+    <p class="muted center">${fc.i+1} / ${fc.deck.length} · tap card to flip</p>
+    <div class="card flash" id="card">
+      ${fc.flipped ? `<div><div style="font-size:15px;font-weight:500;line-height:1.5">${esc(c.d)}</div></div>`
+                   : `<div><div style="font-size:70px">${c.e}</div><div style="font-size:36px;margin-top:6px">${esc(c.id)}</div><div class="muted" style="font-size:14px;margin-top:4px">${SECTIONS[c.sec].title}</div></div>`}
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="pv">←</button>
+      <button class="btn ghost" id="sh">Shuffle</button>
+      <button class="btn" id="nx">→</button>
+    </div>
+    <div class="row"><a class="btn ghost" href="#/${c.sec}/${encodeURIComponent(c.id)}">Open full lesson</a></div>`;
+  document.getElementById("card").onclick = () => { fc.flipped = !fc.flipped; renderFlash(); };
+  document.getElementById("pv").onclick = () => { fc.i = (fc.i - 1 + fc.deck.length) % fc.deck.length; fc.flipped = false; renderFlash(); };
+  document.getElementById("nx").onclick = () => { fc.i = (fc.i + 1) % fc.deck.length; fc.flipped = false; renderFlash(); };
+  document.getElementById("sh").onclick = () => { fc.deck = shuffle(ALL); fc.i = 0; fc.flipped = false; renderFlash(); };
+}
+
+/* ---------- Progress ---------- */
+function pageProgress(){
+  setHeader("Progress", true);
+  const total = ALL.length, done = Object.keys(learned).length;
+  $app.innerHTML = `
+    <h1>📈 Progress</h1>
+    <div class="grid cols2" style="margin:12px 0">
+      <div class="card center"><div class="stat">${done}</div><span class="muted">signs learned</span></div>
+      <div class="card center"><div class="stat">${best}/10</div><span class="muted">best quiz</span></div>
+    </div>
+    ${Object.entries(SECTIONS).map(([k,s]) => `
+      <a class="list-item" href="#/${k}" style="display:block">
+        <div style="display:flex;justify-content:space-between"><b>${s.icon} ${s.title}</b><span class="muted">${countDone(k)} / ${s.items.length}</span></div>
+        <div class="bar"><i style="width:${pct(countDone(k), s.items.length)}%"></i></div>
+      </a>`).join("")}
+    <div class="row"><button class="btn ghost" id="reset">Reset all progress</button></div>`;
+  document.getElementById("reset").onclick = () => {
+    if(confirm("Reset all progress and quiz score?")){ learned = {}; best = 0; store.set("ss_learned", learned); store.set("ss_best", 0); pageProgress(); }
+  };
+}
+
+/* ---------- About ---------- */
+function pageAbout(){
+  setHeader("About", true);
+  $app.innerHTML = `
+    <h1>ℹ️ About</h1>
+    <div class="card">
+      <h2 style="margin-top:0">Tips for learning</h2>
+      <ul class="steps">
+        <li>Practice in front of a mirror so you can check your handshapes.</li>
+        <li>Facial expression and body language are part of sign language.</li>
+        <li>Learn a few signs a day instead of everything at once.</li>
+        <li>Practice with Deaf signers and community classes when you can — they are the best teachers.</li>
+      </ul>
+      <div class="tip">This app teaches basic American Sign Language (ASL). Other countries use different sign languages, such as ISL, BSL or Auslan.</div>
+    </div>`;
+}
+
+function page404(){
+  setHeader("Not found", true);
+  $app.innerHTML = `<div class="card center"><h1>Page not found</h1><p class="sub">That page doesn't exist.</p><a class="btn" href="#/">Go home</a></div>`;
+}
+
+/* ===================== ROUTER ===================== */
+function route(){
+  const parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean).map(decodeURIComponent);
+  const [a, b] = parts;
+  let active = a || "home";
+  if(!a) pageHome();
+  else if(SECTIONS[a] && !b) pageSection(a);
+  else if(SECTIONS[a] && b) pageSign(a, b);
+  else if(a === "quiz") pageQuiz();
+  else if(a === "flashcards"){ pageFlash(); active = ""; }
+  else if(a === "progress"){ pageProgress(); active = ""; }
+  else if(a === "about"){ pageAbout(); active = ""; }
+  else page404();
+  document.querySelectorAll("nav.bottom a").forEach(n => n.classList.toggle("active", n.dataset.k === active));
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
