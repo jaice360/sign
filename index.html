@@ -90,6 +90,7 @@
 
 <nav class="bottom" id="nav">
   <a href="#/" data-k="home"><span>🏠</span>Home</a>
+  <a href="#/find" data-k="find"><span>🔍</span>Find</a>
   <a href="#/alphabet" data-k="alphabet"><span>🔤</span>Alphabet</a>
   <a href="#/numbers" data-k="numbers"><span>🔢</span>Numbers</a>
   <a href="#/phrases" data-k="phrases"><span>💬</span>Phrases</a>
@@ -222,6 +223,7 @@ function pageHome(){
           <small>${countDone(k)} / ${s.items.length} learned</small>
         </a>`).join("")}
       <a class="menu-card" href="#/quiz"><div class="ico">🎯</div><b>Quiz</b><small>Best score: ${best}/10</small></a>
+      <a class="menu-card" href="#/find"><div class="ico">🔍</div><b>Find a sign</b><small>Search any word or letter</small></a>
       <a class="menu-card" href="#/flashcards"><div class="ico">🗂️</div><b>Flashcards</b><small>Flip &amp; review</small></a>
       <a class="menu-card" href="#/progress"><div class="ico">📈</div><b>Progress</b><small>See what's learned</small></a>
       <a class="menu-card" href="#/about"><div class="ico">ℹ️</div><b>About</b><small>Tips for learners</small></a>
@@ -422,6 +424,81 @@ function pageAbout(){
     </div>`;
 }
 
+/* ---------- Find a sign (dictionary) ---------- */
+const ALIASES = {
+  hi:"Hello", hey:"Hello", hola:"Hello",
+  bye:"Goodbye", farewell:"Goodbye",
+  thanks:"Thank you", thanx:"Thank you", thx:"Thank you", thank:"Thank you",
+  sos:"Help", emergency:"Help", assist:"Help", rescue:"Help",
+  food:"Eat", hungry:"Eat", meal:"Eat", dinner:"Eat", lunch:"Eat",
+  drink:"Water", thirsty:"Water", aqua:"Water",
+  pal:"Friend", buddy:"Friend", mate:"Friend",
+  love:"I love you", ily:"I love you",
+  apologize:"Sorry", apology:"Sorry", pardon:"Sorry",
+  yeah:"Yes", yep:"Yes", nope:"No", nah:"No",
+  plz:"Please", pls:"Please"
+};
+let findQ = "";
+function findSigns(raw){
+  const q = raw.trim().toLowerCase();
+  if(!q) return [];
+  const out = [], seen = new Set();
+  const add = i => { const k = i.sec + ":" + i.id; if(!seen.has(k)){ seen.add(k); out.push(i); } };
+  if(ALIASES[q]) ALL.filter(i => i.sec === "phrases" && i.id === ALIASES[q]).forEach(add);
+  ALL.filter(i => i.id.toLowerCase() === q).forEach(add);
+  if(q.length > 1) ALL.filter(i => i.id.toLowerCase().includes(q)).forEach(add);
+  if(q.length > 2) ALL.filter(i => i.d.toLowerCase().includes(q)).forEach(add);
+  return out;
+}
+function spellTiles(raw){
+  const words = raw.trim().split(/\s+/).filter(Boolean);
+  const rows = words.map(w => {
+    const tiles = [...w].map(ch => {
+      const c = ch.toUpperCase();
+      let sec = null;
+      if(/[A-Z]/.test(c)) sec = "alphabet"; else if(/[0-9]/.test(c)) sec = "numbers";
+      if(!sec) return "";
+      const item = SECTIONS[sec].items.find(i => i.id === c);
+      return `<a class="tile" href="#/${sec}/${encodeURIComponent(c)}">${esc(c)}<small>${item.e}</small></a>`;
+    }).join("");
+    return tiles ? `<p class="muted" style="margin:12px 0 6px">${esc(w)}</p><div class="grid tiles">${tiles}</div>` : "";
+  }).join("");
+  return rows;
+}
+function pageFind(){
+  setHeader("Find a sign", true);
+  $app.innerHTML = `
+    <h1>🔍 Find a sign</h1>
+    <p class="sub">Type a word, a letter or a number. If there's no sign for it, you'll see how to fingerspell it.</p>
+    <input class="search" id="fq" placeholder="e.g. thanks, A, 7, eat, hello" autocomplete="off" autocapitalize="off" value="${esc(findQ)}">
+    <div id="fres"></div>`;
+  const input = document.getElementById("fq");
+  const draw = () => {
+    findQ = input.value;
+    const box = document.getElementById("fres");
+    const q = findQ.trim();
+    if(!q){ box.innerHTML = '<p class="muted center">Start typing to search.</p>'; return; }
+    const hits = findSigns(q);
+    let html = "";
+    if(hits.length){
+      html += `<h2>Signs found</h2>` + hits.map(i => `
+        <a class="list-item" href="#/${i.sec}/${encodeURIComponent(i.id)}">
+          <div class="em">${i.e}</div>
+          <div class="tx"><b>${esc(i.id)}</b><small>${SECTIONS[i.sec].title}${i.m ? " · moving sign" : ""}</small></div>
+          ${isDone(i.sec, i.id) ? '<span class="ok">✓</span>' : '<span class="chev">›</span>'}
+        </a>`).join("");
+    } else {
+      html += `<div class="card center" style="margin-bottom:8px"><b>No saved sign for “${esc(q)}”.</b><p class="muted">You can fingerspell it, letter by letter.</p></div>`;
+    }
+    const spell = spellTiles(q);
+    if(spell) html += `<h2>Fingerspell it</h2>` + spell;
+    box.innerHTML = html;
+  };
+  input.oninput = draw;
+  draw();
+  input.focus();
+}
+
 function page404(){
   setHeader("Not found", true);
   $app.innerHTML = `<div class="card center"><h1>Page not found</h1><p class="sub">That page doesn't exist.</p><a class="btn" href="#/">Go home</a></div>`;
@@ -435,6 +512,7 @@ function route(){
   if(!a) pageHome();
   else if(SECTIONS[a] && !b) pageSection(a);
   else if(SECTIONS[a] && b) pageSign(a, b);
+  else if(a === "find") pageFind();
   else if(a === "quiz") pageQuiz();
   else if(a === "flashcards"){ pageFlash(); active = ""; }
   else if(a === "progress"){ pageProgress(); active = ""; }
